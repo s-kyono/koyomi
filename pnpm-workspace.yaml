@@ -1,0 +1,3 @@
+# インストール時の自動処理は動かさない。esbuild はなくてもビルドできる
+allowBuilds:
+  esbuild: false
