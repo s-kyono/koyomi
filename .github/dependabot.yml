@@ -1,0 +1,32 @@
+# 脆弱性の修正は、この予定を待たずにすぐ提案される（GitHub の設定で有効にする）
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+      time: "09:00"
+      timezone: Asia/Tokyo
+    # 公開されたばかりの版は、問題が見つかることがあるため待つ
+    cooldown:
+      default-days: 7
+    groups:
+      # 影響の小さい更新は 1 つにまとめる。大きな更新は、1 つずつ確かめる
+      minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # CI で使う Node.js の版に合わせる
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+      time: "09:00"
+      timezone: Asia/Tokyo
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
