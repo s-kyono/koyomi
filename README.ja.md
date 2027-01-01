@@ -137,13 +137,31 @@ Google Calendar™はGoogle LLCの商標です。このプラグインは、Goog
 
 配布する `main.js` に、外部のライブラリは入っていません。自前のサーバーやデータベースも使いません。
 
-## 開発
+## 開発に参加する
+
+不具合の報告とプルリクエストを歓迎します。日本語でも英語でもかまいません。新しい機能は、先にIssueで相談してください。KoyomiはGoogleカレンダーの予定をObsidianと共有するためのもので、Googleカレンダーの機能をすべて作り直すことは目指していません。
+
+| ブランチ | 役割 | 作る元 | プルリクエストの送り先 |
+|:--|:--|:--|:--|
+| `main` | 公開中の版 | − | − |
+| `develop` | 次の版の準備 | `main` | `main` |
+| `feature/<名前>` | 機能の追加や改善 | `develop` | `develop` |
+| `bugfix/<名前>` | 公開中の版の不具合の修正 | `main` | `main` |
+
+1. リポジトリをフォークし、`feature/` か `bugfix/` のブランチを作る
+2. 変更し、できればテストも加える
+3. 下の検査を実行してから、プルリクエストを送る
+
+`check` と `ui` の両方の検査に成功しないと、マージできません。`main` へのマージと公開は、オーナー（[@s-kyono](https://github.com/s-kyono)）だけが行います。`main` に入った修正は、オーナーが `develop` にも反映します。
+
+クライアントシークレット、ログイン情報、実際の予定を、Issue・プルリクエスト・テストに載せないでください。
 
 ```bash
 pnpm install
+pnpm exec playwright install --only-shell chromium webkit # 初回だけ
 pnpm dev     # 変更を監視してビルド
 pnpm check   # lint・テスト（4つのタイムゾーン）・型検査・本番ビルド
-pnpm test:ui # 画面の検査（初回は docs/quality.md の準備が必要）
+pnpm test:ui # 画面の検査
 ```
 
 変更するときは、[品質の基準](docs/quality.md)を満たしてください。時間の正しさは、セキュリティと同じ重さで扱います。

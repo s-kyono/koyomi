@@ -1,8 +1,10 @@
 # 脆弱性の修正は、この予定を待たずにすぐ提案される（GitHub の設定で有効にする）
+# 脆弱性の修正は main に、毎月の更新は develop に届く
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /
+    target-branch: develop
     schedule:
       interval: monthly
       time: "09:00"
@@ -21,6 +23,7 @@ updates:
 
   - package-ecosystem: github-actions
     directory: /
+    target-branch: develop
     schedule:
       interval: monthly
       time: "09:00"

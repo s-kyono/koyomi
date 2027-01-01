@@ -91,6 +91,32 @@ Koyomi treats correct time handling as seriously as security. Every release must
 
 Report problems and ideas in [Issues](https://github.com/s-kyono/koyomi/issues), in English or Japanese. Don't include your client secret or event details. See the [changelog](CHANGELOG.md) for what changed in each version.
 
+## Contributing
+
+Bug reports and pull requests are welcome, in English or Japanese. For a new feature, please open an issue first: Koyomi shares your Google Calendar with Obsidian, and doesn't aim to rebuild all of Google Calendar.
+
+| Branch | Purpose | Create from | Open a pull request to |
+|:--|:--|:--|:--|
+| `main` | The released version | – | – |
+| `develop` | The next version | `main` | `main` |
+| `feature/<name>` | New features and other improvements | `develop` | `develop` |
+| `bugfix/<name>` | Fixes for the released version | `main` | `main` |
+
+1. Fork this repository and create a `feature/` or `bugfix/` branch.
+2. Make your change, and add a test for it when you can.
+3. Run the checks below, then open a pull request.
+
+```bash
+pnpm install
+pnpm exec playwright install --only-shell chromium webkit # first time only
+pnpm check   # lint, tests in four time zones, type check, build
+pnpm test:ui # interface checks
+```
+
+Both checks must pass before a pull request can be merged. Only the owner ([@s-kyono](https://github.com/s-kyono)) merges into `main` and publishes releases. After a fix is merged into `main`, the owner also merges it into `develop`.
+
+Never include your client secret, tokens, or real events in issues, pull requests, or tests.
+
 ## License
 
 [MIT](LICENSE)

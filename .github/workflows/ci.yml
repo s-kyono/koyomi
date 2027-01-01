@@ -1,10 +1,12 @@
-# main への push とプルリクエストのたびに、公開前と同じ検査をする
+# main と develop への push、プルリクエスト、公開のたびに検査する
 name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
   pull_request:
+  # 公開のとき、release.yml から呼ばれる
+  workflow_call:
 
 permissions:
   contents: read
