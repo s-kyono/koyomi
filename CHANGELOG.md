@@ -10,6 +10,7 @@
 - 英語のREADMEと設定手順を追加
 - Obsidian 1.13以降の「設定の検索」に対応
 - カレンダー上部のボタンの見た目の指定を、動作が重くなりにくい書き方に変更
+- Obsidianを開いたまま端末のタイムゾーンが変わると、日付や時刻の表示がずれることがある問題を修正
 - 配布ファイルに、このリポジトリから作ったことの証明を付ける仕組みを追加
 
 **English**
@@ -18,6 +19,7 @@
 - Added an English README and setup guide
 - Koyomi's settings now appear in settings search in Obsidian 1.13 and later
 - Improved the toolbar styles for better performance
+- Fixed dates and times that could be wrong if the device's time zone changed while Obsidian was open
 - Release files now include an attestation that they were built from this repository
 
 ## 1.0.0

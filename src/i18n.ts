@@ -12,8 +12,13 @@ export function t(ja: string, en: string): string {
     return japanese ? ja : en;
 }
 
-/** 表示言語に合わせた日付の書式。時刻は、時刻の選択欄とそろえて 24 時間制にする */
+/**
+ * 表示言語に合わせた日付の書式。時刻は、時刻の選択欄とそろえて 24 時間制にする。
+ * 書式を作り置きすると、旅行などで端末のタイムゾーンが変わったときに日付がずれるため、毎回作る。
+ */
 export function dateFormat(ja: Intl.DateTimeFormatOptions, en = ja): (value: Date | number) => string {
-    const formats = [new Intl.DateTimeFormat("ja-JP", ja), new Intl.DateTimeFormat("en-US", { hourCycle: "h23", ...en })] as const;
-    return (value) => formats[japanese ? 0 : 1].format(value);
+    return (value) =>
+        japanese
+            ? new Intl.DateTimeFormat("ja-JP", ja).format(value)
+            : new Intl.DateTimeFormat("en-US", { hourCycle: "h23", ...en }).format(value);
 }
