@@ -143,8 +143,12 @@ it("予定を変更したら、変更前に始まった取得とは別に取り�
 });
 
 describe("月ごとの予定", () => {
-    const JANUARY = new Date(2027, 0, 1);
-    const FEBRUARY = new Date(2027, 1, 1);
+    let JANUARY: Date;
+    let FEBRUARY: Date;
+    beforeEach(() => {
+        JANUARY = new Date(2027, 0, 1);
+        FEBRUARY = new Date(2027, 1, 1);
+    });
 
     function months() {
         const clock = { now: Date.parse("2026-12-31T10:00:00+09:00") };

@@ -1,6 +1,6 @@
 import { getLanguage, MarkdownView, Notice, Plugin } from "obsidian";
 import { moveCursorOutOfBlock } from "./block-cursor";
-import { CalendarClient, type CalendarEvent } from "./calendar";
+import { CalendarClient, dayRange, type CalendarEvent } from "./calendar";
 import { CALENDAR_VIEW, CalendarView } from "./calendar-view";
 import { EventDetailModal } from "./event-detail-modal";
 import { draftFromEvent, moveStart, newDraft, newEventId } from "./event-draft";
@@ -22,6 +22,8 @@ import { DEFAULT_SETTINGS, GCalSettingTab, type GCalSettings } from "./settings"
 /** 公開済みの中継ページと、保存済みの接続情報を使い続けるため、改名前の名前のままにする */
 const PROTOCOL_ACTION = "gcal-dashboard";
 const CLIENT_SECRET_KEY = "gcal-dashboard-client-secret";
+/** 日付が変わったかを確かめる間隔。通信は、変わったときだけ行う */
+const DAY_CHECK_MS = 60_000;
 
 export default class GCalPlugin extends Plugin {
     settings: GCalSettings = { ...DEFAULT_SETTINGS };
@@ -134,6 +136,16 @@ export default class GCalPlugin extends Plugin {
         });
         this.registerDomEvent(window, "focus", () => this.refreshOnResume());
         this.registerDomEvent(window, "online", () => this.refreshOnResume());
+        // 開いたまま日付やタイムゾーンが変わっても、前の日を「今日」として見せ続けない
+        const startOfToday = () => dayRange(new Date()).start.getTime();
+        let shownToday = startOfToday();
+        this.registerInterval(
+            window.setInterval(() => {
+                if (shownToday === startOfToday() || mainDocument.visibilityState !== "visible") return;
+                shownToday = startOfToday();
+                this.refreshOnResume();
+            }, DAY_CHECK_MS),
+        );
 
         if (isStartup) {
             this.app.workspace.onLayoutReady(() => {

@@ -33,6 +33,11 @@ function todayAndTomorrow(now: Date): DayRange[] {
     return [today, dayRange(today.end)];
 }
 
+/** 日付が同じでも、タイムゾーンが変わると 1 日の始まりが変わるため、時刻で比べる */
+function isSamePeriod(shown: DaySchedule[] | null, days: DayRange[]): boolean {
+    return shown?.[0]?.day.start.getTime() === days[0]?.start.getTime();
+}
+
 /** 決まった期間の予定を 1 か所で管理する。表示がいくつあっても通信は 1 回にまとめる */
 export class ScheduleStore {
     private current: ScheduleState = EMPTY;
@@ -79,7 +84,7 @@ export class ScheduleStore {
     async refreshIfStale(): Promise<void> {
         const { days, loadedAt, error } = this.current;
         const now = this.now();
-        const sameDay = days?.[0]?.day.date === this.daysAt(new Date(now))[0]?.date;
+        const sameDay = isSamePeriod(days, this.daysAt(new Date(now)));
         if (error === null && sameDay && loadedAt !== null && now - loadedAt < FRESH_MS) return;
         if (error !== null && now - this.lastAttempt < RETRY_MS) return;
         await this.refresh();
@@ -98,7 +103,7 @@ export class ScheduleStore {
         const days = this.daysAt(new Date(startedAt));
 
         // 昨日の予定を「今日」として見せない
-        const previous = this.current.days?.[0]?.day.date === days[0]?.date ? this.current : EMPTY;
+        const previous = isSamePeriod(this.current.days, days) ? this.current : EMPTY;
         const loading: ScheduleState = { ...previous, loading: true, error: null };
         this.update(loading);
         try {
@@ -136,11 +141,12 @@ export class Schedules {
 
     /** 同じ月は使い回し、戻ったときに取得済みの予定をすぐ表示する */
     month(month: Date): ScheduleStore {
-        const key = `${month.getFullYear()}-${month.getMonth()}`;
+        const [year, index] = [month.getFullYear(), month.getMonth()];
+        const key = `${year}-${index}`;
         const existing = this.months.get(key);
         if (existing) return existing;
-        const days = monthDays(month);
-        const store = new ScheduleStore(this.load, this.now, () => days);
+        // タイムゾーンが変わっても正しい範囲になるよう、取得のたびに計算する
+        const store = new ScheduleStore(this.load, this.now, () => monthDays(new Date(year, index, 1)));
         this.months.set(key, store);
         return store;
     }

@@ -83,6 +83,10 @@ Starting with 1.1.0, you can check that the release files were built from this r
 gh attestation verify main.js -R s-kyono/koyomi
 ```
 
+## Quality
+
+Koyomi treats correct time handling as seriously as security. Every release must pass the full test suite in several time zones, and checks that dates are correct in every time zone. See the [quality standards](docs/quality.md) (in Japanese).
+
 ## Feedback
 
 Report problems and ideas in [Issues](https://github.com/s-kyono/koyomi/issues), in English or Japanese. Don't include your client secret or event details. See the [changelog](CHANGELOG.md) for what changed in each version.

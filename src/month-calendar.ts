@@ -21,7 +21,8 @@ export interface CalendarActions {
 /** Google カレンダー風の月表示。専用の画面と、ノートの gcal-month ブロックで使う */
 export class MonthCalendar extends MarkdownRenderChild {
     /** 表示している月の 1 日 */
-    private shownMonth = new Date();
+    /** Date で持つと、タイムゾーンが変わったときに前の月へずれることがある */
+    private shown = { year: 0, index: 0 };
     private selectedDate: string | null = null;
     private store!: ScheduleStore;
     private unsubscribe: (() => void) | null = null;
@@ -92,6 +93,10 @@ export class MonthCalendar extends MarkdownRenderChild {
         this.handlers.add(this.selectedDate ?? undefined);
     }
 
+    private get shownMonth(): Date {
+        return new Date(this.shown.year, this.shown.index, 1);
+    }
+
     private moveMonth(offset: number): void {
         this.showMonth(new Date(this.shownMonth.getFullYear(), this.shownMonth.getMonth() + offset, 1));
         if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -104,7 +109,7 @@ export class MonthCalendar extends MarkdownRenderChild {
         const today = new Date();
         const isThisMonth = month.getFullYear() === today.getFullYear() && month.getMonth() === today.getMonth();
         this.selectedDate = isThisMonth ? dayRange(today).date : null;
-        this.shownMonth = new Date(month.getFullYear(), month.getMonth(), 1);
+        this.shown = { year: month.getFullYear(), index: month.getMonth() };
         this.closePicker();
         this.unsubscribe?.();
         this.store = this.schedules.month(this.shownMonth);

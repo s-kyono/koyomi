@@ -4,6 +4,18 @@
 
 版の番号は「大きな変更.機能の追加.不具合の修正」の順です。
 
+## 1.1.1
+
+- Obsidianを開いたまま端末のタイムゾーンが変わったとき、表示する月や、予定の並ぶ日がずれることがある問題を修正
+- Obsidianを開いたまま日付が変わったとき、「今日」の表示が前の日のまま残ることがある問題を修正
+- 公開前の検査に、複数のタイムゾーンでのテストを追加し、[品質の基準](https://github.com/s-kyono/koyomi/blob/main/docs/quality.md)を明文化
+
+**English**
+
+- Fixed the shown month and event days that could be wrong if the device's time zone changed while Obsidian was open
+- Fixed "Today" staying on the previous day when the date changed while Obsidian was open
+- Added tests in several time zones to the release checks, and documented the quality standards
+
 ## 1.1.0
 
 - 画面を英語に対応。Obsidianの言語が日本語なら日本語、それ以外なら英語で表示

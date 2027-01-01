@@ -1,6 +1,6 @@
 {
     "name": "koyomi",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "private": true,
     "license": "MIT",
     "description": "Koyomi for Google Calendar, an Obsidian plugin",
@@ -11,7 +11,8 @@
         "build": "tsc --noEmit && node esbuild.config.mjs production",
         "lint": "eslint .",
         "test": "vitest run",
-        "check": "pnpm lint && pnpm test && pnpm build"
+        "test:zones": "TZ=Asia/Tokyo vitest run && TZ=UTC vitest run && TZ=America/Los_Angeles vitest run && TZ=Pacific/Kiritimati vitest run",
+        "check": "pnpm lint && pnpm test:zones && pnpm build"
     },
     "devDependencies": {
         "@eslint/js": "9.39.5",
