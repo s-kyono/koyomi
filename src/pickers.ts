@@ -1,7 +1,8 @@
 import { setIcon } from "obsidian";
 import { formatMonth } from "./format";
+import { t } from "./i18n";
 import { monthDays } from "./month";
-import { WEEK_DAYS } from "./week-days";
+import { weekDayNames } from "./week-days";
 
 /** styles.css の .gcal-wheel-item の高さと一致させる */
 const WHEEL_ITEM_HEIGHT = 40;
@@ -25,11 +26,11 @@ export function addDatePicker(parent: HTMLElement, selected: string, onChange: (
             render();
         });
     };
-    move("chevron-left", "前の月", -1);
+    move("chevron-left", t("前の月", "Previous month"), -1);
     const title = header.createSpan({ attr: { "aria-live": "polite" } });
-    move("chevron-right", "次の月", 1);
+    move("chevron-right", t("次の月", "Next month"), 1);
     const weekDays = picker.createDiv({ cls: "gcal-date-grid gcal-note" });
-    for (const name of WEEK_DAYS) weekDays.createSpan({ text: name });
+    for (const name of weekDayNames()) weekDays.createSpan({ text: name });
     const grid = picker.createDiv({ cls: "gcal-date-grid" });
 
     const render = () => {
@@ -54,12 +55,12 @@ export function addDatePicker(parent: HTMLElement, selected: string, onChange: (
 }
 
 /** 回して選ぶ列。中央に来た項目が選ばれる */
-function addWheel(parent: HTMLElement, label: string, values: number[], selected: number, onChange: (value: number) => void): void {
+function addWheel(parent: HTMLElement, label: string, format: (value: number) => string, values: number[], selected: number, onChange: (value: number) => void): void {
     const wheel = parent.createDiv({ cls: "gcal-wheel", attr: { role: "listbox", tabindex: "0", "aria-label": label } });
     const items = values.map((value, index) => {
         const item = wheel.createDiv({
             cls: "gcal-wheel-item",
-            text: label === "時" ? String(value) : pad(value),
+            text: format(value),
             attr: { role: "option" },
         });
         item.addEventListener("click", () => wheel.scrollTo({ top: index * WHEEL_ITEM_HEIGHT, behavior: "smooth" }));
@@ -91,11 +92,11 @@ export function addTimePicker(parent: HTMLElement, selected: string, onChange: (
     const minutes = [...new Set([...steps, minute])].sort((a, b) => a - b);
     const picker = parent.createDiv({ cls: "gcal-time-picker" });
     const notify = () => onChange(`${pad(hour)}:${pad(minute)}`);
-    addWheel(picker, "時", hours, hour, (value) => {
+    addWheel(picker, t("時", "Hour"), String, hours, hour, (value) => {
         hour = value;
         notify();
     });
-    addWheel(picker, "分", minutes, minute, (value) => {
+    addWheel(picker, t("分", "Minute"), pad, minutes, minute, (value) => {
         minute = value;
         notify();
     });

@@ -4,7 +4,8 @@ import { applyColor, EVENT_COLORS } from "./colors";
 import { checkDraft, endsBeforeStart, moveStart, setAllDay, type EventDraft } from "./event-draft";
 import { formatDate } from "./format";
 import { hasMarkup, plainText } from "./html";
-import { DRAFT_MESSAGES, messageFor, SAVE_FAILED_AFTER_CLOSE } from "./messages";
+import { t } from "./i18n";
+import { draftMessage, messageFor, saveFailedAfterClose } from "./messages";
 import { addDatePicker, addTimePicker } from "./pickers";
 import { repeatChoices, type Repeat } from "./recurrence";
 import { MAX_REMINDERS, normalizeReminders, reminderChoices, reminderLabel, type Reminder } from "./reminders";
@@ -53,10 +54,10 @@ export class EventModal extends Modal {
         modalEl.setAttribute("role", "dialog");
         modalEl.setAttribute("aria-label", this.options.title);
         const bar = contentEl.createDiv({ cls: "gcal-editor-bar" });
-        const closeEl = bar.createEl("button", { cls: "gcal-editor-close", attr: { type: "button", "aria-label": "閉じる" } });
+        const closeEl = bar.createEl("button", { cls: "gcal-editor-close", attr: { type: "button", "aria-label": t("閉じる", "Close") } });
         setIcon(closeEl, "x");
         closeEl.addEventListener("click", () => this.close());
-        this.saveEl = bar.createEl("button", { cls: "gcal-editor-save mod-cta", text: "保存", attr: { type: "button" } });
+        this.saveEl = bar.createEl("button", { cls: "gcal-editor-save mod-cta", text: t("保存", "Save"), attr: { type: "button" } });
         this.saveEl.addEventListener("click", () => void this.submit());
         this.errorEl = contentEl.createDiv({ cls: "gcal-error gcal-editor-error", attr: { role: "alert" } });
         this.formEl = contentEl.createDiv({ cls: "gcal-editor-form" });
@@ -127,7 +128,7 @@ export class EventModal extends Modal {
 
     private addTitle(): void {
         const section = this.addSection();
-        const attr = { type: "text", placeholder: "タイトルを追加", "aria-label": "タイトル", "data-key": "title" };
+        const attr = { type: "text", placeholder: t("タイトルを追加", "Add title"), "aria-label": t("タイトル", "Title"), "data-key": "title" };
         const input = this.addRow(section).createEl("input", { cls: "gcal-editor-title", value: this.draft.title, attr });
         input.addEventListener("input", () => this.update({ title: input.value }));
         if (this.options.note) this.addRow(section).createDiv({ cls: "gcal-note", text: this.options.note });
@@ -137,8 +138,8 @@ export class EventModal extends Modal {
         const section = this.addSection();
         const { allDay } = this.draft;
         const allDayRow = this.addRow(section, "clock");
-        allDayRow.createSpan({ cls: "gcal-editor-label", text: "終日" });
-        const attr = { type: "button", role: "switch", "aria-label": "終日", "aria-checked": String(allDay), "data-key": "allDay" };
+        allDayRow.createSpan({ cls: "gcal-editor-label", text: t("終日", "All day") });
+        const attr = { type: "button", role: "switch", "aria-label": t("終日", "All day"), "aria-checked": String(allDay), "data-key": "allDay" };
         allDayRow.createEl("button", { cls: "gcal-switch", attr }).addEventListener("click", () => {
             this.draft = setAllDay(this.draft, !allDay);
             this.openPanel = null;
@@ -155,11 +156,11 @@ export class EventModal extends Modal {
             this.update(changes);
             refresh();
         };
-        this.addDateTime(section, labels, "開始", "startDate", "startTime", (change) => {
+        this.addDateTime(section, labels, t("開始", "Start"), "startDate", "startTime", (change) => {
             const { startDate, startTime } = { ...this.draft, ...change };
             setStart(startDate, startTime);
         });
-        this.addDateTime(section, labels, "終了", "endDate", "endTime", setEnd);
+        this.addDateTime(section, labels, t("終了", "End"), "endDate", "endTime", setEnd);
         if (!allDay) this.addTimeZone(section);
         if (this.options.canRepeat) this.addRepeat(section, labels);
         refresh();
@@ -180,12 +181,12 @@ export class EventModal extends Modal {
             labels.push(() => {
                 const text = format(this.draft[key]);
                 button.setText(text);
-                button.setAttribute("aria-label", `${name}の${label} ${text}`);
-                button.toggleClass("gcal-invalid", name === "終了" && endsBeforeStart(this.draft));
+                button.setAttribute("aria-label", t(`${name}の${label} ${text}`, `${name} ${label} ${text}`));
+                button.toggleClass("gcal-invalid", dateKey === "endDate" && endsBeforeStart(this.draft));
             });
         };
-        addPart(dateKey, "日付", (date) => formatDate(new Date(`${date}T00:00`)));
-        if (!this.draft.allDay) addPart(timeKey, "時刻", (time) => time.replace(/^0/, ""));
+        addPart(dateKey, t("日付", "date"), (date) => formatDate(new Date(`${date}T00:00`)));
+        if (!this.draft.allDay) addPart(timeKey, t("時刻", "time"), (time) => time.replace(/^0/, ""));
         if (this.openPanel === dateKey) addDatePicker(section, this.draft[dateKey], (date) => onChange({ [dateKey]: date }));
         if (this.openPanel === timeKey) addTimePicker(section, this.draft[timeKey], (time) => onChange({ [timeKey]: time }));
     }
@@ -200,14 +201,14 @@ export class EventModal extends Modal {
         const show = () => {
             const name = timeZoneName(this.draft.timeZone);
             button.setText(name);
-            button.setAttribute("aria-label", `タイムゾーン ${name}`);
+            button.setAttribute("aria-label", t(`タイムゾーン ${name}`, `Time zone ${name}`));
         };
         show();
     }
 
     private addRepeat(section: HTMLElement, labels: (() => void)[]): void {
         const choices = () => repeatChoices(this.draft.startDate);
-        const select = this.addSelect(this.addRow(section, "repeat"), "repeat", "繰り返し", choices(), this.draft.repeat, (value) =>
+        const select = this.addSelect(this.addRow(section, "repeat"), "repeat", t("繰り返し", "Repeat"), choices(), this.draft.repeat, (value) =>
             this.update({ repeat: value as Repeat }),
         );
         // 「毎週 木曜日」などの表示を、開始日に合わせる
@@ -218,7 +219,7 @@ export class EventModal extends Modal {
         const location = this.addRow(this.addSection(), "map-pin").createEl("input", {
             cls: "gcal-editor-input",
             value: this.draft.location,
-            attr: { type: "text", placeholder: "場所を追加", "aria-label": "場所", "data-key": "location" },
+            attr: { type: "text", placeholder: t("場所を追加", "Add location"), "aria-label": t("場所", "Location"), "data-key": "location" },
         });
         location.addEventListener("input", () => this.update({ location: location.value }));
 
@@ -227,12 +228,12 @@ export class EventModal extends Modal {
             // ここで書き換えると、リンクや太字が失われる
             const body = row.createDiv({ cls: "gcal-editor-label" });
             body.createDiv({ cls: "gcal-detail-text", text: plainText(this.draft.description) });
-            body.createDiv({ cls: "gcal-note", text: "書式付きのメモは、Googleカレンダーで編集してください。" });
+            body.createDiv({ cls: "gcal-note", text: t("書式付きのメモは、Googleカレンダーで編集してください。", "Edit notes with formatting in Google Calendar.") });
             return;
         }
         const description = row.createEl("textarea", {
             cls: "gcal-editor-input",
-            attr: { rows: "3", placeholder: "メモを追加", "aria-label": "メモ", "data-key": "description" },
+            attr: { rows: "3", placeholder: t("メモを追加", "Add notes"), "aria-label": t("メモ", "Notes"), "data-key": "description" },
         });
         description.value = this.draft.description;
         description.addEventListener("input", () => this.update({ description: description.value }));
@@ -257,11 +258,11 @@ export class EventModal extends Modal {
         rows.forEach((reminder, index) => {
             const choices: Choice[] = [
                 ...(index === 0 ? [["default", this.defaultReminderLabel()] as Choice] : []),
-                ["none", current.length > 1 ? "この通知を削除" : "通知なし"],
+                ["none", current.length > 1 ? t("この通知を削除", "Remove this notification") : t("通知なし", "No notification")],
                 ...choicesFor(reminder),
             ];
             const value = reminder ? reminderKey(reminder) : reminders ? "none" : "default";
-            const label = `通知 ${index + 1}`;
+            const label = t(`通知 ${index + 1}`, `Notification ${index + 1}`);
             this.addSelect(this.addRow(section, index === 0 ? "bell" : undefined), `reminder${index}`, label, choices, value, (chosen) => {
                 if (chosen === "default") return set(null);
                 const next = all.get(chosen);
@@ -269,8 +270,8 @@ export class EventModal extends Modal {
             });
         });
         if (current.length === 0 || current.length >= MAX_REMINDERS) return;
-        const choices: Choice[] = [["", "別の通知を追加"], ...choicesFor()];
-        this.addSelect(this.addRow(section), "addReminder", "別の通知を追加", choices, "", (chosen) => {
+        const choices: Choice[] = [["", t("別の通知を追加", "Add another notification")], ...choicesFor()];
+        this.addSelect(this.addRow(section), "addReminder", t("別の通知を追加", "Add another notification"), choices, "", (chosen) => {
             const next = all.get(chosen);
             if (next) set([...current, next]);
         }).addClass("is-placeholder");
@@ -279,19 +280,19 @@ export class EventModal extends Modal {
     /** 終日の予定の既定の通知は、Google から取得できない */
     private defaultReminderLabel(): string {
         const { defaultReminders } = this.options.calendar;
-        if (this.draft.allDay || !defaultReminders) return "既定の通知";
-        const labels = defaultReminders.map((reminder) => reminderLabel(reminder, false));
-        return `既定の通知（${labels.join("、") || "なし"}）`;
+        if (this.draft.allDay || !defaultReminders) return t("既定の通知", "Default notifications");
+        const names = defaultReminders.map((reminder) => reminderLabel(reminder, false)).join(t("、", ", ")) || t("なし", "none");
+        return t(`既定の通知（${names}）`, `Default (${names})`);
     }
 
     private addColor(section: HTMLElement): void {
-        const choices: Choice[] = [["", "既定の色"], ...Object.entries(EVENT_COLORS).map(([id, { name }]): Choice => [id, name])];
+        const choices: Choice[] = [["", t("既定の色", "Default color")], ...Object.entries(EVENT_COLORS).map(([id, { name }]): Choice => [id, t(...name)])];
         const hexOf = (id: string) => EVENT_COLORS[id]?.hex ?? this.options.calendar.color;
         const selected = this.draft.colorId ?? "";
-        const name = choices.find(([id]) => id === selected)?.[1] ?? "既定の色";
+        const name = choices.find(([id]) => id === selected)?.[1] ?? t("既定の色", "Default color");
         const row = this.addRow(section);
         applyColor(row.querySelector<HTMLElement>(".gcal-editor-icon")!.createSpan({ cls: "gcal-editor-swatch" }), hexOf(selected));
-        const button = this.addButton(row, "color", `色 ${name}`, () => this.toggle("color"));
+        const button = this.addButton(row, "color", t(`色 ${name}`, `Color ${name}`), () => this.toggle("color"));
         button.setText(name);
         button.setAttribute("aria-expanded", String(this.openPanel === "color"));
         if (this.openPanel !== "color") return;
@@ -310,19 +311,19 @@ export class EventModal extends Modal {
     private async submit(): Promise<void> {
         const problem = checkDraft(this.draft);
         if (problem) {
-            this.errorEl.setText(DRAFT_MESSAGES[problem]);
+            this.errorEl.setText(draftMessage(problem));
             return;
         }
         this.errorEl.empty();
         this.lock(true);
         this.saveEl.disabled = true;
-        this.saveEl.setText("保存中…");
+        this.saveEl.setText(t("保存中…", "Saving…"));
         try {
             await this.options.save(this.draft);
             this.close();
         } catch (error) {
             if (this.closed) {
-                new Notice(SAVE_FAILED_AFTER_CLOSE);
+                new Notice(saveFailedAfterClose());
                 return;
             }
             this.errorEl.setText(messageFor(error));
@@ -331,7 +332,7 @@ export class EventModal extends Modal {
                 error instanceof CalendarError && (error.code === "write_uncertain" || error.code === "change_uncertain");
             this.lock(uncertain);
             this.saveEl.disabled = false;
-            this.saveEl.setText(uncertain ? "もう一度試す" : "保存");
+            this.saveEl.setText(uncertain ? t("もう一度試す", "Try again") : t("保存", "Save"));
         }
     }
 }

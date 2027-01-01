@@ -1,11 +1,10 @@
 import { MarkdownRenderChild } from "obsidian";
 import type { CalendarEvent } from "./calendar";
 import { formatDate } from "./format";
+import { t } from "./i18n";
 import { RefreshButton } from "./refresh-button";
 import { addIconButton, renderError, renderEvents, statusText } from "./schedule-parts";
 import type { DaySchedule, ScheduleStore } from "./schedule-store";
-
-const DAY_NAMES = ["今日", "明日"];
 
 interface ScheduleActions {
     add: () => void;
@@ -31,8 +30,8 @@ export class ScheduleView extends MarkdownRenderChild {
         const statusEl = header.createSpan({ cls: "gcal-status" });
         const buttons = header.createDiv({ cls: "gcal-buttons" });
         const others = [
-            addIconButton(buttons, "予定を追加", "plus", this.actions.add),
-            addIconButton(buttons, "カレンダーを開く", "calendar-days", this.actions.openCalendar),
+            addIconButton(buttons, t("予定を追加", "Add event"), "plus", this.actions.add),
+            addIconButton(buttons, t("カレンダーを開く", "Open calendar"), "calendar-days", this.actions.openCalendar),
         ];
         const refreshButton = new RefreshButton(buttons, () => this.store);
         const body = root.createDiv();
@@ -44,7 +43,8 @@ export class ScheduleView extends MarkdownRenderChild {
             refreshButton.setLoading(state.loading);
             body.empty();
             renderError(body, state);
-            state.days?.forEach((schedule, index) => this.renderDay(body, schedule, DAY_NAMES[index] ?? ""));
+            const names = [t("今日", "Today"), t("明日", "Tomorrow")];
+            state.days?.forEach((schedule, index) => this.renderDay(body, schedule, names[index] ?? ""));
         };
         this.register(this.store.subscribe(render));
         render();

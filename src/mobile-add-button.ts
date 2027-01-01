@@ -1,5 +1,6 @@
 import type { App } from "obsidian";
 import { isRecord } from "./http";
+import { t } from "./i18n";
 
 /** iPhone の右下にある「＋」。公開された API がないため、使う部分だけを表す */
 interface AddButton {
@@ -46,7 +47,7 @@ export class MobileAddButton {
             button.setMenu(menu);
             button.setOnClick(onClick);
         };
-        button.setTitle("予定を追加");
+        button.setTitle(t("予定を追加", "Add event"));
         // メニューがあると、押したときに新規ノートなどの選択肢が開く
         button.setMenu(undefined);
         button.setOnClick(action);

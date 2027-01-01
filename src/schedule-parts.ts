@@ -2,6 +2,7 @@ import { setIcon } from "obsidian";
 import type { CalendarEvent } from "./calendar";
 import { applyColor, eventColor } from "./colors";
 import { formatTime, timeLabel } from "./format";
+import { t } from "./i18n";
 import { messageFor } from "./messages";
 import type { DaySchedule, ScheduleState } from "./schedule-store";
 
@@ -20,14 +21,14 @@ export function addIconButton(
 }
 
 export function statusText({ loading, loadedAt }: ScheduleState): string {
-    if (loading) return "更新中…";
-    return loadedAt === null ? "" : `${formatTime(loadedAt)} 更新`;
+    if (loading) return t("更新中…", "Updating…");
+    return loadedAt === null ? "" : t(`${formatTime(loadedAt)} 更新`, `Updated ${formatTime(loadedAt)}`);
 }
 
 export function renderError(parent: HTMLElement, { error, days }: ScheduleState): void {
     if (error === null) return;
     parent.createDiv({ cls: "gcal-error", text: `⚠ ${messageFor(error)}` });
-    if (days) parent.createDiv({ cls: "gcal-note", text: "前回取得した予定を表示しています。" });
+    if (days) parent.createDiv({ cls: "gcal-note", text: t("前回取得した予定を表示しています。", "Showing the events loaded last time.") });
 }
 
 export function renderEvents(
@@ -36,7 +37,7 @@ export function renderEvents(
     onOpen: (event: CalendarEvent) => void,
 ): void {
     if (events.length === 0) {
-        parent.createDiv({ cls: "gcal-note", text: "予定はありません。" });
+        parent.createDiv({ cls: "gcal-note", text: t("予定はありません。", "No events.") });
         return;
     }
     const list = parent.createEl("ul", { cls: "gcal-list" });
@@ -46,7 +47,7 @@ export function renderEvents(
         applyColor(item.createSpan({ cls: "gcal-dot" }), eventColor(event));
         item.createSpan({ cls: "gcal-time", text: timeLabel(event, day) });
         const body = item.createDiv({ cls: "gcal-body" });
-        body.createDiv({ text: event.title || "（タイトルなし）" });
+        body.createDiv({ text: event.title || t("（タイトルなし）", "(No title)") });
         if (event.location) body.createDiv({ cls: "gcal-location", text: event.location });
     }
 }

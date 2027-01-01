@@ -4,6 +4,22 @@
 
 版の番号は「大きな変更.機能の追加.不具合の修正」の順です。
 
+## 1.1.0
+
+- 画面を英語に対応。Obsidianの言語が日本語なら日本語、それ以外なら英語で表示
+- 英語のREADMEと設定手順を追加
+- Obsidian 1.13以降の「設定の検索」に対応
+- カレンダー上部のボタンの見た目の指定を、動作が重くなりにくい書き方に変更
+- 配布ファイルに、このリポジトリから作ったことの証明を付ける仕組みを追加
+
+**English**
+
+- The interface is now available in English. Koyomi uses Japanese when Obsidian is set to Japanese, and English for all other languages
+- Added an English README and setup guide
+- Koyomi's settings now appear in settings search in Obsidian 1.13 and later
+- Improved the toolbar styles for better performance
+- Release files now include an attestation that they were built from this repository
+
 ## 1.0.0
 
 最初の公開版です。Googleカレンダーの予定を、Obsidianの好きなノートの好きな場所に置いて使えます。

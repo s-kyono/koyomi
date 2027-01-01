@@ -1,4 +1,5 @@
 import { setIcon } from "obsidian";
+import { t } from "./i18n";
 import { addIconButton } from "./schedule-parts";
 import type { ScheduleStore } from "./schedule-store";
 
@@ -18,7 +19,7 @@ export class RefreshButton {
         parent: HTMLElement,
         private readonly getStore: () => ScheduleStore,
     ) {
-        this.el = addIconButton(parent, "予定を更新", "refresh-cw", () => void this.press());
+        this.el = addIconButton(parent, t("予定を更新", "Refresh events"), "refresh-cw", () => void this.press());
     }
 
     /** 自動更新のときも回す */
@@ -51,7 +52,7 @@ export class RefreshButton {
 
     private showDone(done: boolean): void {
         this.el.toggleClass("is-done", done);
-        this.el.setAttribute("aria-label", done ? "更新しました" : "予定を更新");
+        this.el.setAttribute("aria-label", done ? t("更新しました", "Refreshed") : t("予定を更新", "Refresh events"));
         setIcon(this.el, done ? "check" : "refresh-cw");
     }
 }

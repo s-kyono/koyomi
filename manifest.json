@@ -1,7 +1,7 @@
 {
     "id": "koyomi",
     "name": "Koyomi for Google Calendar",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "minAppVersion": "1.11.4",
     "description": "View, add, edit and delete Google Calendar events anywhere in your notes, on desktop and mobile. Interface in Japanese.",
     "author": "s-kyono",

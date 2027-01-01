@@ -1,18 +1,19 @@
 import type { CalendarEvent } from "./calendar";
+import type { Text } from "./i18n";
 
 /** Google カレンダーで予定ごとに選べる色。キーは API の colorId */
-export const EVENT_COLORS: Record<string, { name: string; hex: string }> = {
-    "11": { name: "トマト", hex: "#d50000" },
-    "4": { name: "フラミンゴ", hex: "#e67c73" },
-    "6": { name: "ミカン", hex: "#f4511e" },
-    "5": { name: "バナナ", hex: "#f6bf26" },
-    "2": { name: "セージ", hex: "#33b679" },
-    "10": { name: "バジル", hex: "#0b8043" },
-    "7": { name: "ピーコック", hex: "#039be5" },
-    "9": { name: "ブルーベリー", hex: "#3f51b5" },
-    "1": { name: "ラベンダー", hex: "#7986cb" },
-    "3": { name: "ブドウ", hex: "#8e24aa" },
-    "8": { name: "グラファイト", hex: "#616161" },
+export const EVENT_COLORS: Record<string, { name: Text; hex: string }> = {
+    "11": { name: ["トマト", "Tomato"], hex: "#d50000" },
+    "4": { name: ["フラミンゴ", "Flamingo"], hex: "#e67c73" },
+    "6": { name: ["ミカン", "Tangerine"], hex: "#f4511e" },
+    "5": { name: ["バナナ", "Banana"], hex: "#f6bf26" },
+    "2": { name: ["セージ", "Sage"], hex: "#33b679" },
+    "10": { name: ["バジル", "Basil"], hex: "#0b8043" },
+    "7": { name: ["ピーコック", "Peacock"], hex: "#039be5" },
+    "9": { name: ["ブルーベリー", "Blueberry"], hex: "#3f51b5" },
+    "1": { name: ["ラベンダー", "Lavender"], hex: "#7986cb" },
+    "3": { name: ["ブドウ", "Grape"], hex: "#8e24aa" },
+    "8": { name: ["グラファイト", "Graphite"], hex: "#616161" },
 };
 
 function luminance(hex: string): number {

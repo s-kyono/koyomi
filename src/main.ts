@@ -1,4 +1,4 @@
-import { MarkdownView, Notice, Plugin } from "obsidian";
+import { getLanguage, MarkdownView, Notice, Plugin } from "obsidian";
 import { moveCursorOutOfBlock } from "./block-cursor";
 import { CalendarClient, type CalendarEvent } from "./calendar";
 import { CALENDAR_VIEW, CalendarView } from "./calendar-view";
@@ -8,6 +8,7 @@ import { EventModal } from "./event-modal";
 import { draftLabel } from "./format";
 import { AuthError, GoogleAuth, type CallbackParams } from "./google-auth";
 import { isRecord } from "./http";
+import { setLanguage, t } from "./i18n";
 import { messageFor } from "./messages";
 import { MobileAddButton } from "./mobile-add-button";
 import { MonthCalendar, type CalendarActions } from "./month-calendar";
@@ -30,6 +31,7 @@ export default class GCalPlugin extends Plugin {
     private settingTab!: GCalSettingTab;
 
     async onload(): Promise<void> {
+        setLanguage(getLanguage());
         // 起動後にプラグインを有効化・更新したときは false になる
         const isStartup = !this.app.workspace.layoutReady;
         await this.loadSettings();
@@ -85,20 +87,20 @@ export default class GCalPlugin extends Plugin {
             ctx.addChild(calendar);
             updateAddButton();
         });
-        this.addRibbonIcon("calendar-days", "カレンダーを開く", () => void this.openCalendar());
+        this.addRibbonIcon("calendar-days", t("カレンダーを開く", "Open calendar"), () => void this.openCalendar());
         this.addCommand({
             id: "open-calendar",
-            name: "カレンダーを開く",
+            name: t("カレンダーを開く", "Open calendar"),
             callback: () => void this.openCalendar(),
         });
         this.addCommand({
             id: "refresh",
-            name: "予定を更新",
+            name: t("予定を更新", "Refresh events"),
             callback: () => this.schedules.refresh(),
         });
         this.addCommand({
             id: "add-event",
-            name: "予定を追加",
+            name: t("予定を追加", "Add event"),
             callback: () => this.openEventModal(),
         });
 
@@ -179,11 +181,11 @@ export default class GCalPlugin extends Plugin {
             edit: () => this.openEditModal(event),
             remove: async () => {
                 await this.change(() => this.calendar.deleteEvent(event));
-                showSuccess("予定を削除しました。");
+                showSuccess(t("予定を削除しました。", "Event deleted."));
             },
             removeSeries: async () => {
                 await this.change(() => this.calendar.deleteSeries(event));
-                showSuccess("繰り返しの予定を、すべて削除しました。");
+                showSuccess(t("繰り返しの予定を、すべて削除しました。", "All repeating events deleted."));
             },
         }).open();
     }
@@ -193,13 +195,13 @@ export default class GCalPlugin extends Plugin {
         const draft = newDraft(new Date());
         const id = newEventId();
         new EventModal(this.app, {
-            title: "予定を追加",
+            title: t("予定を追加", "Add event"),
             draft: date ? moveStart(draft, date, draft.startTime) : draft,
             calendar: this.calendar.primary,
             canRepeat: true,
             save: async (input) => {
                 await this.change(() => this.calendar.createEvent(id, input));
-                showSuccess(`${draftLabel(input)} に追加しました。`);
+                showSuccess(t(`${draftLabel(input)} に追加しました。`, `Event added: ${draftLabel(input)}`));
             },
         }).open();
     }
@@ -207,14 +209,14 @@ export default class GCalPlugin extends Plugin {
     private openEditModal(event: CalendarEvent): void {
         if (!this.checkCanWrite()) return;
         new EventModal(this.app, {
-            title: "予定を編集",
+            title: t("予定を編集", "Edit event"),
             draft: draftFromEvent(event),
             calendar: event.calendar,
             canRepeat: false,
-            ...(event.seriesId ? { note: "繰り返しの予定のうち、この回だけを変更します。" } : {}),
+            ...(event.seriesId ? { note: t("繰り返しの予定のうち、この回だけを変更します。", "Only this event in the series will change.") } : {}),
             save: async (input) => {
                 await this.change(() => this.calendar.updateEvent(event, input));
-                showSuccess("予定を保存しました。");
+                showSuccess(t("予定を保存しました。", "Event saved."));
             },
         }).open();
     }
@@ -258,12 +260,12 @@ export default class GCalPlugin extends Plugin {
     private async finishSignIn(params: CallbackParams): Promise<void> {
         try {
             if (!(await this.auth.completeSignIn(params))) return;
-            showSuccess("Googleに接続しました。");
+            showSuccess(t("Googleに接続しました。", "Connected to Google."));
             this.schedules.reset();
             this.schedules.refresh();
         } catch (error) {
             new Notice(messageFor(error));
         }
-        if (this.settingTab.containerEl.isShown()) this.settingTab.display();
+        if (this.settingTab.containerEl.isShown()) this.settingTab.redraw();
     }
 }

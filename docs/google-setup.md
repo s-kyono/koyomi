@@ -1,8 +1,14 @@
 # Googleの設定手順
 
+[English](google-setup.en.md) | **日本語**
+
 Google Cloudの設定は最初の1回だけです。作ったクライアントは、MacとiPhoneの両方で使います。画面の名前は、Googleの変更で少し違うことがあります。
 
 ## 1. プラグインを入れる
+
+Obsidianの **設定 → コミュニティプラグイン → 閲覧** で「Koyomi for Google Calendar」を検索し、インストールして有効にします。
+
+手動で入れる場合は、次の手順です。
 
 1. [リリースページ](https://github.com/s-kyono/koyomi/releases/latest)から `main.js`・`manifest.json`・`styles.css` をダウンロードする
 2. Vaultの `.obsidian/plugins/koyomi/` フォルダを作り、3つのファイルを入れる

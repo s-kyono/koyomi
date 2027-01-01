@@ -1,4 +1,5 @@
 import { ItemView, type WorkspaceLeaf } from "obsidian";
+import { t } from "./i18n";
 import { MonthCalendar, type CalendarActions } from "./month-calendar";
 import type { Schedules } from "./schedule-store";
 
@@ -21,7 +22,7 @@ export class CalendarView extends ItemView {
     }
 
     getDisplayText(): string {
-        return "カレンダー";
+        return t("カレンダー", "Calendar");
     }
 
     getIcon(): string {

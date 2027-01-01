@@ -741,7 +741,7 @@ button.gcal-bar.is-timed {
     }
 
     /* 前後の月は幅を詰め、右の追加と更新の大きさを保つ */
-    .is-mobile .gcal-toolbar > button.gcal-icon-button:has(~ .gcal-period) {
+    .is-mobile .gcal-toolbar > button.gcal-icon-button.gcal-toolbar-arrow {
         background: none;
         width: 36px;
     }

@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 /** 端末のタイムゾーン */
 export function localTimeZone(): string {
     return new Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -31,9 +32,9 @@ export function wallClock(value: Date, timeZone: string): { date: string; time: 
     };
 }
 
-/** 例：日本標準時 */
+/** 例：日本標準時、Japan Standard Time */
 export function timeZoneName(timeZone: string): string {
-    const parts = new Intl.DateTimeFormat("ja-JP", { timeZone, timeZoneName: "long" }).formatToParts(new Date());
+    const parts = new Intl.DateTimeFormat(t("ja-JP", "en-US"), { timeZone, timeZoneName: "long" }).formatToParts(new Date());
     return parts.find(({ type }) => type === "timeZoneName")?.value ?? timeZone;
 }
 

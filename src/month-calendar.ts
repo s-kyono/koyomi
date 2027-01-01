@@ -1,13 +1,14 @@
 import { MarkdownRenderChild } from "obsidian";
 import { dayRange, type CalendarEvent } from "./calendar";
 import { applyColor, eventColor } from "./colors";
-import { formatDate, formatMonth, formatMonthDay, formatTime } from "./format";
+import { formatDate, formatMonth, formatMonthDay, formatMonthName, formatTime } from "./format";
+import { t } from "./i18n";
 import { layoutWeek, monthDays } from "./month";
 import { RefreshButton } from "./refresh-button";
 import { addIconButton, renderError, renderEvents, statusText } from "./schedule-parts";
 import type { DaySchedule, Schedules, ScheduleStore } from "./schedule-store";
 import { handleSwipes } from "./swipe";
-import { WEEK_DAYS } from "./week-days";
+import { weekDayNames } from "./week-days";
 
 const MAX_LANES = 3;
 const MONTHS_PER_YEAR = 12;
@@ -48,16 +49,16 @@ export class MonthCalendar extends MarkdownRenderChild {
         handleSwipes(root, (step) => this.moveMonth(step));
 
         const toolbar = root.createDiv({ cls: "gcal-toolbar" });
-        toolbar.createEl("button", { text: "今日" }).addEventListener("click", () => this.showMonth(new Date()));
-        addIconButton(toolbar, "前の月", "chevron-left", () => this.moveMonth(-1));
-        addIconButton(toolbar, "次の月", "chevron-right", () => this.moveMonth(1));
+        toolbar.createEl("button", { text: t("今日", "Today") }).addEventListener("click", () => this.showMonth(new Date()));
+        addIconButton(toolbar, t("前の月", "Previous month"), "chevron-left", () => this.moveMonth(-1)).addClass("gcal-toolbar-arrow");
+        addIconButton(toolbar, t("次の月", "Next month"), "chevron-right", () => this.moveMonth(1)).addClass("gcal-toolbar-arrow");
         this.periodButton = toolbar.createEl("button", { cls: "gcal-period", attr: { "aria-expanded": "false" } });
         this.periodButton.addEventListener("click", () => {
             if (this.pickerEl.hasChildNodes()) this.closePicker();
             else this.openPicker(this.shownMonth.getFullYear());
         });
         this.loadStatusEl = toolbar.createSpan({ cls: "gcal-status" });
-        addIconButton(toolbar, "予定を追加", "plus", () => this.startAdding()).addClass("gcal-toolbar-add");
+        addIconButton(toolbar, t("予定を追加", "Add event"), "plus", () => this.startAdding()).addClass("gcal-toolbar-add");
         this.refreshButton = new RefreshButton(toolbar, () => this.store);
 
         this.pickerEl = root.createDiv({ cls: "gcal-picker" });
@@ -74,7 +75,7 @@ export class MonthCalendar extends MarkdownRenderChild {
 
         this.problemEl = root.createDiv();
         const weekDays = root.createDiv({ cls: "gcal-week-days" });
-        for (const name of WEEK_DAYS) weekDays.createSpan({ text: name });
+        for (const name of weekDayNames()) weekDays.createSpan({ text: name });
         this.scrollerEl = root.createDiv({ cls: "gcal-scroller" });
         this.monthEl = this.scrollerEl.createDiv({ cls: "gcal-month" });
         this.selectedEl = this.scrollerEl.createDiv({ cls: "gcal-selected" });
@@ -123,20 +124,21 @@ export class MonthCalendar extends MarkdownRenderChild {
             // 描き直しても、続けて年を送れるようにする
             this.pickerEl.querySelector<HTMLElement>(`[aria-label="${label}"]`)?.focus();
         };
-        addIconButton(header, "前の年", "chevron-left", () => changeYear(year - 1, "前の年"));
-        header.createDiv({ cls: "gcal-heading", text: `${year}年`, attr: { "aria-live": "polite" } });
-        addIconButton(header, "次の年", "chevron-right", () => changeYear(year + 1, "次の年"));
+        addIconButton(header, t("前の年", "Previous year"), "chevron-left", () => changeYear(year - 1, t("前の年", "Previous year")));
+        header.createDiv({ cls: "gcal-heading", text: t(`${year}年`, `${year}`), attr: { "aria-live": "polite" } });
+        addIconButton(header, t("次の年", "Next year"), "chevron-right", () => changeYear(year + 1, t("次の年", "Next year")));
 
         const today = new Date();
         const months = this.pickerEl.createDiv({ cls: "gcal-picker-months" });
         for (let index = 0; index < MONTHS_PER_YEAR; index++) {
             const isShown = year === this.shownMonth.getFullYear() && index === this.shownMonth.getMonth();
+            const month = new Date(year, index, 1);
             const button = months.createEl("button", {
-                text: `${index + 1}月`,
-                attr: { "aria-label": `${year}年${index + 1}月`, "aria-pressed": String(isShown) },
+                text: formatMonthName(month),
+                attr: { "aria-label": formatMonth(month), "aria-pressed": String(isShown) },
             });
             button.toggleClass("is-this-month", year === today.getFullYear() && index === today.getMonth());
-            button.addEventListener("click", () => this.showMonth(new Date(year, index, 1)));
+            button.addEventListener("click", () => this.showMonth(month));
         }
     }
 
@@ -182,7 +184,10 @@ export class MonthCalendar extends MarkdownRenderChild {
                 cls: "gcal-cell",
                 attr: {
                     "data-date": day.date,
-                    "aria-label": `${isToday ? "今日 " : ""}${formatDate(day.start)} 予定${events.length}件`,
+                    "aria-label": t(
+                        `${isToday ? "今日 " : ""}${formatDate(day.start)} 予定${events.length}件`,
+                        `${isToday ? "Today, " : ""}${formatDate(day.start)}, ${events.length} ${events.length === 1 ? "event" : "events"}`,
+                    ),
                     "aria-pressed": String(day.date === this.selectedDate),
                 },
             });
@@ -196,8 +201,8 @@ export class MonthCalendar extends MarkdownRenderChild {
         });
 
         for (const { event, column, span, lane } of bars) {
-            const title = event.title || "（タイトルなし）";
-            const bar = week.createEl("button", { cls: "gcal-bar", attr: { "aria-label": `${title} の詳細` } });
+            const title = event.title || t("（タイトルなし）", "(No title)");
+            const bar = week.createEl("button", { cls: "gcal-bar", attr: { "aria-label": t(`${title} の詳細`, `Details of ${title}`) } });
             applyColor(bar, eventColor(event));
             bar.toggleClass("is-timed", !event.time.allDay && span === 1);
             bar.style.gridColumn = `${column + 1} / span ${span}`;
@@ -224,7 +229,7 @@ export class MonthCalendar extends MarkdownRenderChild {
         header.createDiv({ cls: "gcal-heading", text: formatDate(schedule.day.start) });
         if (!loaded) return;
         const { date } = schedule.day;
-        addIconButton(header, "この日に予定を追加", "plus", () => this.handlers.add(date));
+        addIconButton(header, t("この日に予定を追加", "Add event on this day"), "plus", () => this.handlers.add(date));
         renderEvents(this.selectedEl, schedule, this.handlers.open);
     }
 }
