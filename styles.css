@@ -171,6 +171,11 @@ button.gcal-icon-button.is-done {
     white-space: pre-wrap;
 }
 
+/* ボタンが 3 つ並ぶと狭い画面からはみ出すため、入らない分は折り返す */
+.gcal-choices .setting-item-control {
+    flex-wrap: wrap;
+}
+
 .gcal-colors {
     display: flex;
     flex-wrap: wrap;

@@ -4,6 +4,18 @@
 
 版の番号は「大きな変更.機能の追加.不具合の修正」の順です。
 
+## 1.1.2
+
+- 時刻の列が動いている途中で別の欄を開くと、画面の表示と違う時刻（0:00）で予定が保存されることがある問題を修正
+- 幅の狭いスマホで、繰り返しの予定を削除する画面のボタンがはみ出す問題を修正
+- 画面の自動検査を追加
+
+**English**
+
+- Fixed events that could be saved at 0:00 instead of the time shown, if you opened another field while the time wheel was still moving
+- Fixed buttons that ran off narrow phone screens when deleting a repeating event
+- Added automated checks of the interface
+
 ## 1.1.1
 
 - Obsidianを開いたまま端末のタイムゾーンが変わったとき、表示する月や、予定の並ぶ日がずれることがある問題を修正

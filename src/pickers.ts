@@ -76,6 +76,8 @@ function addWheel(parent: HTMLElement, label: string, format: (value: number) =>
     wheel.scrollTop = current * WHEEL_ITEM_HEIGHT;
     // 止まるのを待つと、回した直後に保存したとき古い時刻が送られるため、回している間も反映する
     wheel.addEventListener("scroll", () => {
+        // 別の欄を開くと列は消える。消えた列から届く「位置 0」を、0 時と受け取らない
+        if (!wheel.isConnected) return;
         const index = Math.min(values.length - 1, Math.max(0, Math.round(wheel.scrollTop / WHEEL_ITEM_HEIGHT)));
         if (index === current) return;
         select(index);

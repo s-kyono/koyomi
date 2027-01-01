@@ -99,7 +99,10 @@ export class EventDetailModal extends Modal {
                 });
             });
         addRemove(event.seriesId ? t("この回だけ削除", "Delete this") : t("削除する", "Delete"), () => handlers.remove());
-        if (event.seriesId) addRemove(t("すべての回を削除", "Delete all"), () => handlers.removeSeries());
+        if (event.seriesId) {
+            addRemove(t("すべての回を削除", "Delete all"), () => handlers.removeSeries());
+            setting.settingEl.addClass("gcal-choices");
+        }
     }
 
     private addRow(name: string, text: string): void {

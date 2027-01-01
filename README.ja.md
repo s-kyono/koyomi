@@ -143,6 +143,7 @@ Google Calendar™はGoogle LLCの商標です。このプラグインは、Goog
 pnpm install
 pnpm dev     # 変更を監視してビルド
 pnpm check   # lint・テスト（4つのタイムゾーン）・型検査・本番ビルド
+pnpm test:ui # 画面の検査（初回は docs/quality.md の準備が必要）
 ```
 
 変更するときは、[品質の基準](docs/quality.md)を満たしてください。時間の正しさは、セキュリティと同じ重さで扱います。
